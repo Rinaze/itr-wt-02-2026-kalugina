@@ -1,10 +1,10 @@
 import sqlite3
 
 from blog.exceptions import UserNotFoundException
+from blog.person.name import Name
 from blog.repositories.users.interface import UserRepository
 from blog.user import User
 from blog.uuid import UUID
-from blog.person.name import Name
 
 
 class SqliteUsersRepository(UserRepository):
@@ -24,8 +24,8 @@ class SqliteUsersRepository(UserRepository):
                 "uuid": str(user.uuid),
                 "username": user.username,
                 "first_name": user.name.first_name,
-                "last_name": user.name.last_name
-            }
+                "last_name": user.name.last_name,
+            },
         )
         self._connection.commit()
 
@@ -35,8 +35,8 @@ class SqliteUsersRepository(UserRepository):
             SELECT uuid, username, first_name, last_name FROM users WHERE uuid = :uuid
             """,
             {
-                "uuid": str(uuid)
-            }
+                "uuid": str(uuid),
+            },
         )
         return self._fetch_user(cursor, str(uuid))
 
@@ -46,14 +46,33 @@ class SqliteUsersRepository(UserRepository):
             SELECT uuid, username, first_name, last_name FROM users WHERE username = :username
             """,
             {
-                "username": username
-            }
+                "username": username,
+            },
         )
         return self._fetch_user(cursor, username)
+
+    def delete(self, uuid: UUID) -> None:
+        cursor = self._connection.execute(
+            "DELETE FROM users WHERE uuid = :uuid",
+            {
+                "uuid": str(uuid),
+            },
+        )
+        self._connection.commit()
+        if cursor.rowcount == 0:
+            raise UserNotFoundException(f"User not found: {uuid}")
+
+    def get_all(self) -> list[User]:
+        cursor = self._connection.execute("SELECT uuid, username, first_name, last_name FROM users")
+        return [self._user_from_row(row) for row in cursor.fetchall()]
 
     def _fetch_user(self, cursor: sqlite3.Cursor, payload: str) -> User:
         row = cursor.fetchone()
         if row is None:
             raise UserNotFoundException(f"User not found: {payload}")
+        return self._user_from_row(row)
+
+    @staticmethod
+    def _user_from_row(row: tuple) -> User:
         uuid, username, first_name, last_name = row
         return User(UUID(uuid), username, Name(first_name, last_name))
