@@ -1,6 +1,10 @@
 """Товар в каталоге магазина и его наследники."""
 
 from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from shop.review import Review
 
 
 class Product(ABC):
