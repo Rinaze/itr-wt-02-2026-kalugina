@@ -84,6 +84,7 @@ def test_it_save_user_to_repository() -> None:
     assert repository.saved[0].username == "Ivan"
     assert str(repository.saved[0].name) == "Ivan Ivanov"
 
+
 def test_it_logs_create_user(caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level(logging.INFO, logger="test")
     command = CreateUserCommand(EmptyUsersRepository(), logging.getLogger("test"))

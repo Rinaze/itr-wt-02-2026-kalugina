@@ -1,7 +1,7 @@
 import logging
 from collections.abc import Iterable
 from wsgiref.simple_server import make_server
-from wsgiref.types import StartResponse, WSGIEnvironment
+from wsgiref.types import StartResponse, WSGIApplication, WSGIEnvironment
 
 from blog.exceptions import HttpException
 from blog.http.actions.action import Action
@@ -11,6 +11,31 @@ from blog.http.actions.users.find_by_username import FindByUsername
 from blog.http.request import Request
 from blog.http.response import ErrorResponse
 from bootstrap import build_container
+
+
+def logged_application(application: WSGIApplication, logger: logging.Logger) -> WSGIApplication:
+    """Обёртка WSGI-приложения: пишет в лог метод, путь и статус ответа."""
+
+    def wrapper(environ: WSGIEnvironment, start_response: StartResponse) -> Iterable[bytes]:
+        status_codes: list[str] = []
+
+        def capturing_start_response(
+            status: str, headers: list[tuple[str, str]], exc_info: object = None
+        ) -> object:
+            status_codes.append(status.split(" ", 1)[0])
+            return start_response(status, headers, exc_info)  # type: ignore[arg-type]
+
+        response = application(environ, capturing_start_response)  # type: ignore[arg-type]
+
+        yield from response
+
+        method = environ.get("REQUEST_METHOD", "?")
+        path = environ.get("PATH_INFO", "?")
+        code = status_codes[0] if status_codes else "?"
+        logger.info("%s %s %s", method, path, code)
+
+    return wrapper
+
 
 container = build_container()
 logger = container.get(logging.Logger)
@@ -50,7 +75,7 @@ def application(environ: WSGIEnvironment, start_response: StartResponse) -> Iter
     try:
         action = container.get(routes[method][path])
         response = action.handle(request)
-    except Exception as error:  # noqa: BLE001 — здесь ловим любую ошибку действия и отдаём 500
+    except Exception as error:
         logger.exception("Unhandled error")
         return ErrorResponse(str(error), status=500).send(start_response)
 
@@ -58,6 +83,6 @@ def application(environ: WSGIEnvironment, start_response: StartResponse) -> Iter
 
 
 if __name__ == "__main__":
-    with make_server("0.0.0.0", 8000, application) as server:
+    with make_server("0.0.0.0", 8000, logged_application(application, logger)) as server:
         print("Сервер запущен: http://localhost:8000")
         server.serve_forever()
