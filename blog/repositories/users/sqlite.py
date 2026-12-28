@@ -64,7 +64,9 @@ class SqliteUsersRepository(UsersRepository):
             raise UserNotFoundException(f"User not found: {uuid}")
 
     def get_all(self) -> list[User]:
-        cursor = self._connection.execute("SELECT uuid, username, password, first_name, last_name FROM users")
+        cursor = self._connection.execute(
+            "SELECT uuid, username, password, first_name, last_name FROM users"
+        )
         return [self._user_from_row(row) for row in cursor.fetchall()]
 
     def _fetch_user(self, cursor: sqlite3.Cursor, payload: str) -> User:

@@ -34,6 +34,7 @@ def create_schema(connection: sqlite3.Connection) -> None:
         connection.execute("ALTER TABLE users ADD COLUMN password TEXT")
         connection.commit()
 
+
 if __name__ == "__main__":
     db_path = Path(__file__).parent / "blog.sqlite"
     connection = sqlite3.connect(db_path)

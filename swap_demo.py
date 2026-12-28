@@ -9,7 +9,6 @@ from blog.person.name import Name
 from blog.repositories.users.in_memory import InMemoryUsersRepository
 from blog.repositories.users.interface import UsersRepository
 from blog.user import User
-from blog.uuid import UUID
 
 USE_SQLITE = False
 

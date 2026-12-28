@@ -2,7 +2,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 from blog.auth_token import AuthToken
-from blog.exceptions import AuthException
+from blog.exceptions import AuthException, HttpException
 from blog.http.actions.action import Action
 from blog.http.auth.authentication import PasswordAuthentication
 from blog.http.request import Request
@@ -26,6 +26,8 @@ class Login(Action):
             user = self._password_authentication.user(request)
         except AuthException as error:
             return ErrorResponse(str(error), status=401)
+        except HttpException as error:
+            return ErrorResponse(str(error))
 
         auth_token = AuthToken(
             secrets.token_hex(40),

@@ -34,3 +34,15 @@ def test_it_returns_401_for_wrong_password() -> None:
 
     assert response.status == 401
     assert json.loads(response.body())["reason"] == "Wrong username or password"
+
+
+import pytest
+
+
+@pytest.mark.parametrize("value", [123, True, ["a"], ""])
+def test_it_returns_400_when_password_is_not_a_string(value: object) -> None:
+    response = make_login(InMemoryAuthTokensRepository()).handle(
+        make_request("POST", "/login", body={"username": "ivan", "password": value})
+    )
+
+    assert response.status == 400

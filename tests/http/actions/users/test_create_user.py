@@ -38,3 +38,16 @@ def test_it_returns_error_if_user_already_exists() -> None:
 
     assert response.status == 400
     assert json.loads(response.body())["reason"] == "User already exists: ivan"
+
+
+import pytest
+
+
+@pytest.mark.parametrize("value", [123, True, ["a"], ""])
+def test_it_returns_400_when_field_is_not_a_string(value: object) -> None:
+    action = CreateUser(InMemoryUsersRepository())
+    body = {**BODY, "password": value}
+
+    response = action.handle(make_request("POST", "/users/create", body=body))
+
+    assert response.status == 400

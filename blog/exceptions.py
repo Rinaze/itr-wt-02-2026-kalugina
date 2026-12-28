@@ -32,3 +32,7 @@ class AuthException(AppException):
 
 class AuthTokenRepositoryException(AppException):
     pass
+
+
+class PostNotFoundException(AppException):
+    pass

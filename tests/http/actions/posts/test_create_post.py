@@ -54,3 +54,18 @@ def test_it_returns_400_without_title() -> None:
 
     assert response.status == 400
     assert json.loads(response.body())["reason"] == "No such field: title"
+
+
+import pytest
+
+
+@pytest.mark.parametrize("value", [123, True, ["a"], ""])
+def test_it_returns_400_when_title_is_not_a_string(value: object) -> None:
+    posts = InMemoryPostsRepository()
+    action, _ = make_action(posts)
+
+    response = action.handle(
+        make_request("POST", "/posts/create", body={"title": value, "text": "X"}, headers=AUTH)
+    )
+
+    assert response.status == 400

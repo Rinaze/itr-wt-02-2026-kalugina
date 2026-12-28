@@ -6,6 +6,7 @@ from blog.person.name import Name
 from blog.repositories.users.interface import UsersRepository
 from blog.user import User
 
+
 class CreateUserCommand:
     def __init__(self, users_repository: UsersRepository, logger: logging.Logger) -> None:
         self._users_repository = users_repository

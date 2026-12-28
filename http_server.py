@@ -6,7 +6,9 @@ from wsgiref.types import StartResponse, WSGIApplication, WSGIEnvironment
 from blog.exceptions import HttpException
 from blog.http.actions.action import Action
 from blog.http.actions.auth.login import Login
+from blog.http.actions.auth.logout import Logout
 from blog.http.actions.posts.create_post import CreatePost
+from blog.http.actions.posts.delete_post import DeletePost
 from blog.http.actions.users.create_user import CreateUser
 from blog.http.actions.users.delete_user import DeleteUser
 from blog.http.actions.users.find_by_username import FindByUsername
@@ -46,10 +48,11 @@ routes: dict[str, dict[str, type[Action]]] = {
     "GET": {"/users/show": FindByUsername},
     "POST": {
         "/login": Login,
+        "/logout": Logout,
         "/users/create": CreateUser,
         "/posts/create": CreatePost,
     },
-    "DELETE": {"/users/delete": DeleteUser},
+    "DELETE": {"/users/delete": DeleteUser, "/posts/delete": DeletePost},
 }
 
 

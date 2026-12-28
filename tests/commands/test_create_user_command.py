@@ -59,11 +59,13 @@ def test_it_throws_an_exception_when_user_already_exists() -> None:
     with pytest.raises(CommandException, match="User already exists: Ivan"):
         command.handle(Arguments({"username": "Ivan"}))
 
+
 def test_it_requires_password() -> None:
     command = CreateUserCommand(EmptyUsersRepository(), DummyLogger())
 
     with pytest.raises(ArgumentException, match="No such argument: password"):
         command.handle(Arguments({"username": "Ivan", "first_name": "Ivan", "last_name": "Ivanov"}))
+
 
 def test_it_requires_first_name() -> None:
     command = CreateUserCommand(EmptyUsersRepository(), DummyLogger())
@@ -83,7 +85,11 @@ def test_it_save_user_to_repository() -> None:
     repository = EmptyUsersRepository()
     command = CreateUserCommand(repository, DummyLogger())
 
-    command.handle(Arguments({"username": "Ivan", "password": "123", "last_name": "Ivanov", "first_name": "Ivan"}))
+    command.handle(
+        Arguments(
+            {"username": "Ivan", "password": "123", "last_name": "Ivanov", "first_name": "Ivan"}
+        )
+    )
 
     assert len(repository.saved) == 1
     assert repository.saved[0].username == "Ivan"
@@ -95,7 +101,11 @@ def test_it_logs_create_user(caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level(logging.INFO, logger="test")
     command = CreateUserCommand(EmptyUsersRepository(), logging.getLogger("test"))
 
-    command.handle(Arguments({"username": "Ivan", "password": "123", "last_name": "Ivanov", "first_name": "Ivan"}))
+    command.handle(
+        Arguments(
+            {"username": "Ivan", "password": "123", "last_name": "Ivanov", "first_name": "Ivan"}
+        )
+    )
 
     assert "Create user command started" in caplog.text
     assert "User created:" in caplog.text

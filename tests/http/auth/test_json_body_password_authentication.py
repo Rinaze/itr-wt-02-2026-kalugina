@@ -1,6 +1,6 @@
 import pytest
 
-from blog.exceptions import AuthException
+from blog.exceptions import AuthException, HttpException
 from blog.http.auth.json_body_password_authentication import JsonBodyPasswordAuthentication
 from blog.person.name import Name
 from blog.repositories.users.in_memory import InMemoryUsersRepository
@@ -33,5 +33,5 @@ def test_it_does_not_reveal_which_part_is_wrong(body: dict[str, str]) -> None:
 
 
 def test_it_throws_when_password_is_missing() -> None:
-    with pytest.raises(AuthException, match="No such field: password"):
+    with pytest.raises(HttpException, match="No such field: password"):
         make_authentication().user(make_request("POST", "/login", body={"username": "ivan"}))

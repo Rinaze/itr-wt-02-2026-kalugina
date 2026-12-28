@@ -1,4 +1,4 @@
-from blog.exceptions import AuthException, HttpException, UserNotFoundException
+from blog.exceptions import AuthException, UserNotFoundException
 from blog.http.auth.authentication import PasswordAuthentication
 from blog.http.request import Request
 from blog.repositories.users.interface import UsersRepository
@@ -10,11 +10,10 @@ class JsonBodyPasswordAuthentication(PasswordAuthentication):
         self._users_repository = users_repository
 
     def user(self, request: Request) -> User:
-        try:
-            username = request.json_body_field("username")
-            password = request.json_body_field("password")
-        except HttpException as error:
-            raise AuthException(str(error)) from error
+        # HttpException из json_body_string пробрасываем наверх: это ошибка
+        # формата запроса (400), а не неудачная аутентификация (401).
+        username = request.json_body_string("username")
+        password = request.json_body_string("password")
 
         try:
             user = self._users_repository.get_by_username(username)

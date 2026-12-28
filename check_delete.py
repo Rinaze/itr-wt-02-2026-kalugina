@@ -8,7 +8,6 @@ from blog.repositories.users.in_memory import InMemoryUsersRepository
 from blog.repositories.users.interface import UsersRepository
 from blog.repositories.users.sqlite import SqliteUsersRepository
 from blog.user import User
-from blog.uuid import UUID
 from init_db import create_schema
 
 

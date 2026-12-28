@@ -4,7 +4,6 @@ from blog.http.actions.users.delete_user import DeleteUser
 from blog.person.name import Name
 from blog.repositories.users.in_memory import InMemoryUsersRepository
 from blog.user import User
-from blog.uuid import UUID
 from tests.http.helpers import make_request
 
 
