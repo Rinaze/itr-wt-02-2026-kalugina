@@ -26,8 +26,9 @@ class Arguments:
 
         return Arguments(arguments)
 
-    def get(self, name: str):
-        if name not in self._arguments:
+    def get(self, name: str, default: str | None = None) -> str | None:
+        if name in self._arguments:
+            return self._arguments[name]
+        if default is None:
             raise ArgumentException(f"No such argument: {name}")
-
-        return self._arguments[name]
+        return default
