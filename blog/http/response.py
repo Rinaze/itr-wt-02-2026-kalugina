@@ -13,15 +13,15 @@ class Response(ABC):
         data = {"success": self.SUCCESS} | self.payload()
         return json.dumps(data, ensure_ascii=False).encode("utf-8")
 
+    def headers(self, body: bytes) -> list[tuple[str, str]]:
+        return [
+            ("Content-Type", "application/json; charset=utf-8"),
+            ("Content-Length", str(len(body))),
+        ]
+
     def send(self, start_response: StartResponse) -> list[bytes]:
         body = self.body()
-        start_response(
-            f"{self.status} {HTTPStatus(self.status).phrase}",
-            [
-                ("Content-Type", "application/json; charset=utf-8"),
-                ("Content-Length", str(len(body))),
-            ],
-        )
+        start_response(f"{self.status} {HTTPStatus(self.status).phrase}", self.headers(body))
         return [body]
 
     @abstractmethod
@@ -41,9 +41,18 @@ class SuccessfulResponse(Response):
 class ErrorResponse(Response):
     SUCCESS = False
 
-    def __init__(self, reason: str = "Something goes wrong", status: int = 400) -> None:
+    def __init__(
+        self,
+        reason: str = "Something goes wrong",
+        status: int = 400,
+        headers: list[tuple[str, str]] | None = None,
+    ) -> None:
         self._reason = reason
         self.status = status
+        self._extra_headers = headers or []
+
+    def headers(self, body: bytes) -> list[tuple[str, str]]:
+        return super().headers(body) + self._extra_headers
 
     def payload(self) -> dict[str, Any]:
         return {"reason": self._reason}
