@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS tokens (
 );
 """
 
+
 def create_schema(connection: sqlite3.Connection) -> None:
     connection.executescript(SCHEMA)
 

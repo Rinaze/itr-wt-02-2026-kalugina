@@ -1,11 +1,14 @@
-import inspect
-import typing
+from datetime import datetime
 
+from blog.comment import Comment
+from blog.person.name import Name
+from blog.person.person import Person
 from blog.post import Post
 from blog.uuid import UUID
 
-post = Post(UUID.random(), UUID.random(), "Заголовок", "некоторый текст")
+author = Person(name=Name(first_name="Иван", last_name="Иванов"), registered_on=datetime.now())
+post = Post(UUID.random(), UUID.random(), "Заголовок", "некоторный текст")
 
 print(post)
-
+print(Comment(author=author, post=post, text="Отличный пост!"))
 print(UUID(None))

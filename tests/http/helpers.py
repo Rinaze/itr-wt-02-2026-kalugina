@@ -1,17 +1,18 @@
 import io
 import json
+from typing import Any
 from wsgiref.util import setup_testing_defaults
 
 from blog.http.request import Request
 
 
-def make_request(
-        method: str = "GET",
-        path: str = "/",
-        query: str = "",
-        body: object = None,
-        headers: dict[str, str] | None = None,
-) -> Request:
+def make_environ(
+    method: str = "GET",
+    path: str = "/",
+    query: str = "",
+    body: object = None,
+    headers: dict[str, str] | None = None,
+) -> dict[str, Any]:
     if body is None:
         raw = b""
     elif isinstance(body, bytes):
@@ -19,7 +20,7 @@ def make_request(
     else:
         raw = json.dumps(body).encode()
 
-    environ: dict[str, object] = {
+    environ: dict[str, Any] = {
         "REQUEST_METHOD": method,
         "PATH_INFO": path,
         "QUERY_STRING": query,
@@ -30,4 +31,14 @@ def make_request(
         environ["HTTP_" + name.upper().replace("-", "_")] = value
 
     setup_testing_defaults(environ)
-    return Request(environ)
+    return environ
+
+
+def make_request(
+    method: str = "GET",
+    path: str = "/",
+    query: str = "",
+    body: object = None,
+    headers: dict[str, str] | None = None,
+) -> Request:
+    return Request(make_environ(method, path, query, body, headers))

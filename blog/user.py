@@ -2,8 +2,9 @@ import hashlib
 import hmac
 from dataclasses import dataclass, field
 
-from blog.uuid import UUID
 from blog.person.name import Name
+from blog.uuid import UUID
+
 
 @dataclass(frozen=True)
 class User:
