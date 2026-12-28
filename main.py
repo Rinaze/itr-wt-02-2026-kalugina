@@ -1,5 +1,3 @@
-import inspect
-import typing
 from datetime import datetime
 
 from blog.comment import Comment
