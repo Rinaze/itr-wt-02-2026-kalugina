@@ -4,12 +4,33 @@ import pytest
 
 from blog.commands.arguments import Arguments
 from blog.commands.create_user_command import CreateUserCommand
-from blog.exceptions import CommandException, UserNotFoundException, ArgumentException
+from blog.exceptions import ArgumentException, CommandException, UserNotFoundException
+from blog.person.name import Name
 from blog.repositories.users.dummy import DummyUsersRepository
 from blog.repositories.users.interface import UsersRepository
 from blog.user import User
 from blog.uuid import UUID
 from tests.dummy_logger import DummyLogger
+
+
+class ExistingUsersRepository(UsersRepository):
+    def __init__(self) -> None:
+        self.saved: list[User] = []
+
+    def save(self, user: User) -> None:
+        self.saved.append(user)
+
+    def get(self, uuid: UUID) -> User:
+        raise UserNotFoundException("Not found")
+
+    def get_by_username(self, username: str) -> User:
+        return User(UUID.random(), username, Name("Existing", "User"))
+
+    def delete(self, uuid: UUID) -> None:
+        raise UserNotFoundException("Not found")
+
+    def get_all(self) -> list[User]:
+        return list(self.saved)
 
 
 class EmptyUsersRepository(UsersRepository):
@@ -25,24 +46,33 @@ class EmptyUsersRepository(UsersRepository):
     def get_by_username(self, username: str) -> User:
         raise UserNotFoundException("Not found")
 
+    def delete(self, uuid: UUID) -> None:
+        raise UserNotFoundException("Not found")
+
+    def get_all(self) -> list[User]:
+        return list(self.saved)
+
 
 def test_it_throws_an_exception_when_user_already_exists() -> None:
-    command = CreateUserCommand(DummyUsersRepository())
+    command = CreateUserCommand(DummyUsersRepository(), DummyLogger())
 
     with pytest.raises(CommandException, match="User already exists: Ivan"):
         command.handle(Arguments({"username": "Ivan"}))
 
+
 def test_it_requires_first_name() -> None:
-    command = CreateUserCommand(EmptyUsersRepository())
+    command = CreateUserCommand(EmptyUsersRepository(), DummyLogger())
 
     with pytest.raises(ArgumentException, match="No such argument: first_name"):
         command.handle(Arguments({"username": "Ivan", "last_name": "Ivanov"}))
 
+
 def test_it_requires_last_name() -> None:
-    command = CreateUserCommand(EmptyUsersRepository())
+    command = CreateUserCommand(EmptyUsersRepository(), DummyLogger())
 
     with pytest.raises(ArgumentException, match="No such argument: last_name"):
         command.handle(Arguments({"username": "Ivan", "first_name": "Ivan"}))
+
 
 def test_it_save_user_to_repository() -> None:
     repository = EmptyUsersRepository()
@@ -62,3 +92,13 @@ def test_it_logs_create_user(caplog: pytest.LogCaptureFixture) -> None:
 
     assert "Create user command started" in caplog.text
     assert "User created:" in caplog.text
+
+
+def test_it_does_not_save_user_when_username_already_exists() -> None:
+    repository = ExistingUsersRepository()
+    command = CreateUserCommand(repository, DummyLogger())
+
+    with pytest.raises(CommandException, match="User already exists: Ivan"):
+        command.handle(Arguments({"username": "Ivan", "first_name": "Ivan", "last_name": "Ivanov"}))
+
+    assert repository.saved == []
